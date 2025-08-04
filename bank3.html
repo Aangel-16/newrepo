@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bank Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 20px;
+    }
+
+    .header h2 {
+      margin-bottom: 0;
+    }
+
+    .buttons {
+      align-self: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .buttons button {
+      margin-left: 10px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #4CAF50;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .buttons button:hover {
+      background-color: #3e8e41;
+    }
+
+    .card {
+      background: linear-gradient(to right, #4e54c8, #8f94fb);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .filters {
+      margin: 15px 0;
+    }
+
+    .filters input, .filters select {
+      margin-right: 10px;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+
+    .debit { color: red; }
+    .credit { color: green; }
+
+    .summary {
+      background-color: #1e293b;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-around;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Account Ledger</h2>
+    <div class="buttons">
+      <button onclick="addAccount()">Add Account</button>
+      <button onclick="deposit()">Deposit</button>
+      <button onclick="withdraw()">Withdrawal</button>
+      <button onclick="showDetails()">Show Details</button>
+      <button onclick="exitApp()">Exit</button>
+    </div>
+
+    <div class="card">
+      <div>
+        <p><strong>Account Code:</strong> ALF</p>
+        <p><strong>Account Name:</strong> Alfahm (Group)</p>
+        <p><strong>Account Type:</strong> Income - Direct Income</p>
+      </div>
+      <div>
+        <h2>Current Balance: $45,750.00</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <input type="date" id="fdate" placeholder="dd-mm-yyy">
+    <input type="date" id="tdate" placeholder="dd-mm-yyy">
+    <select id="trans_type" name="select" title="Transaction Type">
+      <option value="All">All Types</option>
+      <option value="Invoice">Invoice</option>
+      <option value="Journal">Journal</option>
+    </select>
+    <input type="text" id="searchInput" placeholder="Search reference...">
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>TransactionID</th>
+        <th>Date</th>
+        <th>Description</th>
+        <th>Account No.</th>
+        <th>Debit</th>
+        <th>Credit</th>
+        <th>Balance</th>
+        <th>Entry Type</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="transactionBody"></tbody>
+  </table>
+
+  <script>
+    class Bank {
+      static accountNumber = 1000;
+      static transID=100;
+
+      constructor(name, balance, type, code) {
+        this.accountNumber = ++Bank.accountNumber;
+        this.accountHolder = name;
+        this.balance = parseFloat(balance);
+        this.accountType = type;
+        this.accountCode = code;
+        this.transactions = [];
+      }
+
+      deposit(amount, desc, date) {
+        amount = parseFloat(amount);
+        this.balance += amount;
+        this.transactions.push({ transID:Bank.transID++, date, type: "Deposit", amount, description: desc, balance: this.balance });
+        alert(`Deposit successful. New balance is ${this.balance}`);
+        TestBank.viewHistoryUI();
+      }
+
+      withdraw(amount, desc, date) {
+        amount = parseFloat(amount);
+        if (this.balance >= amount) {
+          this.balance -= amount;
+          this.transactions.push({ transID:Bank.transID++, date, type: "Withdrawal", amount, description: desc, balance: this.balance });
+          alert(`Withdrawal successful. New balance is ${this.balance}`);
+        } else {
+          alert("Insufficient balance.");
+        }
+        TestBank.viewHistoryUI();
+      }
+
+      showDetails() {
+        alert(`Account Number: ${this.accountNumber}\nAccount Holder: ${this.accountHolder}\nBalance: ${this.balance}\nAccount Type: ${this.accountType}`);
+      }
+    }
+
+    class SavingsBank extends Bank {
+      constructor(name, balance, type, code) {
+        super(name, balance, type, code);
+        this.minBalance = 500;
+      }
+
+      withdraw(amount, desc, date) {
+        amount = parseFloat(amount);
+        if (this.balance >= amount && (this.balance - amount) >= this.minBalance) {
+          this.balance -= amount;
+          this.transactions.push({transID:Bank.transID++, date, type: "Withdrawal", amount, description: desc, balance: this.balance });
+          alert(`Withdrawal successful. New balance is ${this.balance}`);
+        } else {
+          alert("Withdrawal not possible. Either insufficient balance or minimum balance condition failed.");
+        }
+        TestBank.viewHistoryUI();
+      }
+    }
+
+    class CurrentAccount extends Bank {
+      constructor(name, balance, type, code) {
+        super(name, balance, type, code);
+        this.overdraft = 1000;
+      }
+
+      withdraw(amount, desc, date) {
+        amount = parseFloat(amount);
+        if (this.balance >= amount) {
+          this.balance -= amount;
+        } else if (amount - this.balance <= this.overdraft) {
+          this.balance -= amount;
+        } else {
+          alert("Withdrawal not possible... Overdraft limit exceeded.");
+          return;
+        }
+        this.transactions.push({ transID:Bank.transID++, date, type: "Withdrawal", amount, description: desc, balance: this.balance });
+        alert(`Withdrawal successful. New balance is ${this.balance}`);
+        TestBank.viewHistoryUI();
+      }
+    }
+
+    class TestBank {
+      static accounts = [];
+
+      static addAccount() {
+        var name = prompt("Enter account holder name:");
+        var amt = prompt("Enter initial balance:");
+        var type = prompt("Enter account type (Savings or Current):");
+        var code = prompt("Enter account code:");
+
+        if (parseFloat(amt) < 500) {
+          alert("Initial amount is less than minimum balance (500)");
+          return;
+        }
+
+        let acc;
+        if (type.toLowerCase() === 'savings') {
+          acc = new SavingsBank(name, amt, type, code);
+        } else if (type.toLowerCase() === 'current') {
+          acc = new CurrentAccount(name, amt, type, code);
+        } else {
+          alert("Invalid account type.");
+          return;
+        }
+
+        this.accounts.push(acc);
+        alert(`Account created successfully! Account Number: ${acc.accountNumber}`);
+        this.viewHistoryUI();
+      }
+
+      static deposit() {
+        var accno = parseInt(prompt("Enter account number:"));
+        var amt = prompt("Enter amount to deposit:");
+        var desc = prompt("Enter description:");
+        var date = prompt("Enter date (yyyy-mm-dd):");
+        let acc = this.accounts.find(a => a.accountNumber === accno);
+        acc ? acc.deposit(amt, desc, date) : alert("Account not found.");
+      }
+
+      static withdraw() {
+        var accno = parseInt(prompt("Enter account number:"));
+        var amt = prompt("Enter amount to withdraw:");
+        var desc = prompt("Enter description:");
+        var date = prompt("Enter date (yyyy-mm-dd):");
+        let acc = this.accounts.find(a => a.accountNumber === accno);
+        acc ? acc.withdraw(amt, desc, date) : alert("Account not found.");
+      }
+
+      static showDetails() {
+        var accno = parseInt(prompt("Enter account number:"));
+        let acc = this.accounts.find(a => a.accountNumber === accno);
+        acc ? acc.showDetails() : alert("Account not found.");
+      }
+
+      static exitApp() {
+        alert("Exiting...");
+      }
+
+      static viewHistoryUI() {
+        const tbody = document.getElementById("transactionBody");
+        tbody.innerHTML = "";
+
+        const fromDate = document.getElementById("fdate").value;
+        const toDate = document.getElementById("tdate").value;
+        const typeFilter = document.getElementById("trans_type").value;
+        const keyword = document.getElementById("searchInput").value.toLowerCase();
+
+        this.accounts.forEach(acc => {
+          acc.transactions.forEach(t => {
+            const entryType = t.type === "Deposit" ? "Invoice" : "Journal";
+            const tDate = t.date;
+
+            if (
+              (keyword && !t.description.toLowerCase().includes(keyword)) ||
+              (typeFilter !== "All" && entryType !== typeFilter) ||
+              (fromDate && tDate < fromDate) ||
+              (toDate && tDate > toDate)
+            ) return;
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+            <td>${t.transID}</td>
+            <td>${t.date}</td>
+            <td>${t.description}</td>
+            <td>${acc.accountNumber}</td>
+            <td class="debit">${t.type === "Withdrawal" ? "$" + t.amount.toFixed(2) : "-"}</td>
+            <td class="credit">${t.type === "Deposit" ? "$" + t.amount.toFixed(2) : "-"}</td>
+            <td>$${t.balance.toFixed(2)}</td>
+            <td>${entryType}</td>
+            <td>
+           <button class="action-btn edit-btn" onclick="editTransaction(${acc.accountNumber}, ${t.transID})">Edit</button>
+           <button class="action-btn delete-btn" onclick="deleteTransaction(${acc.accountNumber}, ${t.transID})">Delete</button>
+        </td>
+      `;
+
+            tbody.appendChild(row);
+          });
+        });
+      }
+    } //end of test class
+
+    function addAccount(){
+       TestBank.addAccount(); 
+    }
+
+    function deposit() {
+       TestBank.deposit(); 
+    }
+
+    function withdraw(){
+       TestBank.withdraw(); 
+    }
+
+    function showDetails(){
+       TestBank.showDetails(); 
+    }
+
+    function exitApp() {
+       TestBank.exitApp(); 
+    }
+
+    document.getElementById("searchInput").addEventListener("input", TestBank.viewHistoryUI.bind(TestBank));
+    document.getElementById("fdate").addEventListener("change", TestBank.viewHistoryUI.bind(TestBank));
+    document.getElementById("tdate").addEventListener("change", TestBank.viewHistoryUI.bind(TestBank));
+    document.getElementById("trans_type").addEventListener("change", TestBank.viewHistoryUI.bind(TestBank));
+  </script>
+</body>
+</html>

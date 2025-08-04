@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Application</title>
+</head>
+<body>
+
+    
+    <script>
+        class Bank {
+            static accountNumber = 1000;
+
+            constructor(name, balance , type) {
+                this.accountNumber = ++Bank.accountNumber;
+                this.accountHolder = name;
+                this.balance = parseFloat(balance);
+                this.accountType= type;
+            }
+
+            deposit(amount) {
+                this.balance += parseFloat(amount);
+                alert(`Deposit successful. New balance is ${this.balance}`);
+            }
+
+            withdraw(amount) {
+                amount = parseFloat(amount);
+                if (this.balance >= amount) {
+                    this.balance -= amount;
+                    alert(`Withdrawal successful. New balance is ${this.balance}`);
+                } else {
+                    alert("Insufficient balance.");
+                }
+            }
+
+            showDetails() {
+                alert(`Account Number: ${this.accountNumber}\nAccount Holder: ${this.accountHolder}\nBalance: ${this.balance}\nAccount Type: ${this.accountType}`);
+            }
+        }
+
+        class SavingsBank extends Bank {
+
+            constructor(name, balance, type) {
+                super(name, balance, type);
+                this.minBalance=500;
+            }
+
+            withdraw(amount){
+               amount = parseFloat(amount);
+             
+               if (this.balance >= amount) {
+                  if(this.balance - amount >= this.minBalance){
+                     this.balance -= amount;
+                     alert(`Withdrawal successful. New balance is ${this.balance}`);
+                  } else{
+                      alert(`Withdrawal not possible...Minimum balance exceeded.`);
+                  }
+                } else {
+                   alert("Insufficient balance.");
+                }
+            }
+
+
+        }
+
+        class currentAccount extends Bank{
+
+              constructor(name, balance, type) {
+                super(name, balance, type);
+                this.overdraft=1000;
+            }
+
+            withdraw(amount){
+               amount = parseFloat(amount);
+             
+               if (this.balance >= amount) {
+                     this.balance -= amount;
+                     alert(`Withdrawal successful. New balance is ${this.balance}`);
+                }else {
+
+                    let overDraftAmt = amount - this.balance;
+                    if(overDraftAmt <= this.overdraft){
+                        this.balance=-overDraftAmt;
+                        alert(`Withdrawal successful. New balance is ${this.balance}.OverDraft ${overDraftAmt}`);
+                    }else{
+                        alert(`Withdrawal not possible...Overdraft amount exceeded.`);
+                    }
+                    
+                } 
+
+            }
+        }//end of current account class
+
+
+
+    class TestBank {
+    static accounts = [];
+
+    main() {
+        let ch = 0;
+        while (ch !== 5) {
+            ch = parseInt(prompt("Menu:\n1. Add account\n2. Deposit\n3. Withdraw\n4. Show Details\n5. Exit\nEnter your choice:"));
+
+            switch (ch) {
+                case 1:
+                    var name = prompt("Enter account holder name:");
+                    var amt = prompt("Enter initial balance:");
+                    var type = prompt("Enter account type(Savings or current):");
+
+                    if(type.toLowerCase() == 'savings'){
+                       if(amt>500){
+                          let obj = new SavingsBank(name, amt, type);
+                          TestBank.accounts.push(obj); 
+                          alert(`Account created successfully! Account Number: ${obj.accountNumber}`);
+                        }else{
+                           alert(`Initial amount is less that minimum balance(500)`);
+                        }
+                    }
+     
+                    if(type.toLowerCase() == 'current'){
+                       if(amt>500){
+                          let obj1 = new currentAccount(name, amt, type);
+                          TestBank.accounts.push(obj1); 
+                          alert(`Account created successfully! Account Number: ${obj1.accountNumber}`);
+                        }else{
+                           alert(`Initial amount is less that minimum balance(500)`);
+                        }
+                    }
+
+                    break;
+                    
+
+                case 2:
+                    var accno = parseInt(prompt("Enter account number:"));
+                    var amt = prompt("Enter amount to deposit:");
+                    let accountToDeposit = TestBank.accounts.find(acc => acc.accountNumber === accno);
+                   
+                    if (accountToDeposit) {
+                        accountToDeposit.deposit(amt);
+                    } else {
+                        alert("Account not found.");
+                    }
+                    break;
+
+                case 3:
+                    var accno = parseInt(prompt("Enter account number:"));
+                    var amt = prompt("Enter amount to withdraw:");
+                    let accountToWithdraw = TestBank.accounts.find(acc => acc.accountNumber === accno);
+                    
+                    if (accountToWithdraw) {
+                        accountToWithdraw.withdraw(amt);
+                    } else {
+                        alert("Account not found.");
+                    }
+                    break;
+
+                case 4:
+                    var accno = parseInt(prompt("Enter account number:"));
+                    let accountToShow = TestBank.accounts.find(acc => acc.accountNumber === accno);
+                    
+                    if (accountToShow) {
+                        accountToShow.showDetails();
+                    } else {
+                        alert("Account not found.");
+                    }
+                    break;
+
+                case 5:
+                    alert("Exiting...");
+                    break;
+
+                default:
+                    alert("Invalid choice...");
+                    break;
+            }
+        }
+    }
+}
+    const testObj=new TestBank();
+    testObj.main();
+    </script>
+</body>
+</html>
